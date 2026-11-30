@@ -85,3 +85,46 @@ footer {
     font-size: 12px;
     line-height: 1.8;
 }
+
+main {
+    flex: 1;
+    min-width: 0;
+}
+
+header {
+    height: 68px;
+    background: white;
+    border-bottom: 1px solid #dce8e2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    color: #52675e;
+}
+
+section {
+    padding: 30px;
+    max-width: 1500px;
+    margin: auto;
+}
+
+h1 {
+    font-size: 29px;
+    margin: 0 0 6px;
+}
+
+p {
+    color: #63776e;
+    line-height: 1.6;
+}
+
+h3 {
+    margin: 0 0 16px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
