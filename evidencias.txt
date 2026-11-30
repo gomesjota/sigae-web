@@ -1,0 +1,10 @@
+OK — Chegadas fora de ordem, risco e desempate por ID
+OK — Sem médico preserva fila
+OK — Três médicos empatados e chamadas simultâneas
+OK — Conclusão, desfazer e menor carga
+OK — Indisponibilidade, reclassificação e cancelamento        
+OK — Reconstrução de índices após persistência
+OK — Caso adverso: colisões Hash
+Altura após remoções: 10
+OK — Caso adverso: AVL com 1000 inserções ordenadas e remoções
+8 testes aprovados.
