@@ -1,0 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f7f6;
+    color: #19332d;
+    font: 14px 'Plus Jakarta Sans', Arial, sans-serif;
+    display: flex;
+    min-height: 100vh;
+}
