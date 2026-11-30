@@ -3,7 +3,7 @@
 - Instituição: Universidade de Vassouras
 - Curso: Engenharia de Software
 - Disciplina: Estrutura de Dados Avançados
-- Alunos: Carlos Eduardo Lima Pessól, Jhonata Costa Ramos, João Pedro Quadros Gomes da Silva, Matheus Pereira de Lima
+- Alunos: Jhonata Costa Ramos, João Pedro Quadros Gomes da Silva, Matheus Pereira de Lima
 - Ano: 2026
 
 ## 1. Introdução
