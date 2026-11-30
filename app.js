@@ -312,3 +312,361 @@ function reclass(id) {
         agir(() => s.reclassificar(id, r));
     };
 }
+
+
+function enc(id, a) {
+    confirmar(
+        `${a === 'desfazer'
+            ? 'Desfazer chamada'
+            : a === 'concluir'
+                ? 'Concluir atendimento'
+                : 'Cancelar atendimento'} #${id}?`,
+        () => s.encerrar(id, a)
+    );
+}
+
+
+function demo() {
+    confirmar('Carregar registros fictícios adicionais?', () => {
+        let k = s.mid;
+
+        for (let i = 1; i <= 3; i++) {
+            s.medico(
+                'Dr(a). ' + ['Lima', 'Costa', 'Souza'][i - 1],
+                `FICT-${k + i}`
+            );
+        }
+
+        let t = Date.now();
+
+        [3, 1, 2, 1, 5, 4].forEach((r, i) =>
+            s.paciente(
+                'Paciente fictício ' + (s.pid + 1),
+                t - (i + 1) * 60000,
+                r
+            )
+        );
+    });
+}
+
+
+function filtros() {
+    return `
+        <div class="toolbar">
+            <input
+                id="busca"
+                placeholder="Buscar nome ou ID"
+                value="${esc(busca)}"
+            >
+
+            <select id="filtro">
+                <option value="">Todos</option>
+
+                ${(pagina === 'Médicos'
+                    ? ['Disponível', 'Em atendimento', 'Indisponível']
+                    : ['Aguardando', 'Em atendimento', 'Concluído', 'Cancelado']
+                ).map(x =>
+                    `<option ${filtro === x ? 'selected' : ''}>${x}</option>`
+                ).join('')}
+            </select>
+
+            <button onclick="aplicar()">Filtrar</button>
+        </div>
+    `;
+}
+
+
+function aplicar() {
+    busca = $('busca').value;
+    filtro = $('filtro').value;
+
+    render();
+}
+
+
+function filtrar(a) {
+    let b = busca.trim().toLowerCase();
+
+    if (/^\d+$/.test(b)) {
+        let x = pagina === 'Médicos'
+            ? s.medHash.buscar(+b)
+            : s.buscar(+b);
+
+        a = x && a.includes(x) ? [x] : [];
+    }
+
+    return a.filter(x =>
+        (!filtro || x.status === filtro) &&
+        (!b || /^\d+$/.test(b) || x.nome.toLowerCase().includes(b))
+    );
+}
+
+
+function listaFila(a = s.fila.ordem()) {
+    return tabela(
+        ['Posição', 'ID', 'Paciente', 'Risco', 'Chegada', 'Espera', 'Ações'],
+
+        a.map(p => [
+            s.fila.ordem().indexOf(p) + 1,
+            p.id,
+            esc(p.nome),
+            risco(p),
+            data(p.chegada),
+            `<span data-tempo="${p.chegada}"></span>`,
+
+            btn('Reclassificar', `reclass(${p.id})`) +
+            btn('Cancelar', `enc(${p.id},'cancelar')`)
+        ])
+    );
+}
+
+
+function metric(t, v) {
+    return `
+        <div class="card">
+            <small>${t}</small>
+            <div class="metric">${v}</div>
+        </div>
+    `;
+}
+
+
+function render() {
+    $('nav').innerHTML = paginas.map((p, i) => `
+        <button
+            class="${p === pagina ? 'active' : ''}"
+            onclick="ir(paginas[${i}])"
+        >
+            ${['▦', '＋', '☷', '♙', '◷', '▤', '⌘', '⚙'][i]}
+            &nbsp; ${p}
+        </button>
+    `).join('');
+
+    let h = `
+        <h1>${pagina}</h1>
+        <p>SIGAE WEB · Gestão de atendimentos · Dados fictícios</p>
+    `,
+        p = s.p,
+        m = s.m,
+        ativos = p.filter(x => x.status === 'Em atendimento');
+
+    switch (pagina) {
+
+        case 'Visão geral':
+
+            h += `
+                <div class="grid">
+                    ${metric('AGUARDANDO', s.fila.v.length)}
+                    ${metric('EM ATENDIMENTO', ativos.length)}
+                    ${metric('CONCLUÍDOS', p.filter(x => x.status === 'Concluído').length)}
+                    ${metric('CANCELADOS', p.filter(x => x.status === 'Cancelado').length)}
+                    ${metric('MÉDICOS DISPONÍVEIS', s.medicos.v.length)}
+                    ${metric('MÉDICOS OCUPADOS', m.filter(x => x.status === 'Em atendimento').length)}
+                </div>
+
+                <div class="toolbar">
+                    ${btn('Novo paciente', 'formPaciente()')}
+                    ${btn('Novo médico', 'formMedico()')}
+                    ${btn('Chamar próximo', "confirmar('Chamar paciente prioritário?',()=>s.chamar())", '')}
+                    ${btn('Dados de demonstração', 'demo()')}
+                </div>
+
+                <div class="card">
+                    <h3>Distribuição de risco na espera</h3>
+
+                    ${riscos.slice(1).map((r, i) => {
+                        let n = s.fila.v.filter(
+                            x => x.risco === i + 1
+                        ).length;
+
+                        return `
+                            ${r} · ${n}
+
+                            <div class="bar">
+                                <i style="width:${100 * n / Math.max(1, s.fila.v.length)}%"></i>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <h3>Próximos pacientes</h3>
+
+                ${listaFila(s.fila.ordem().slice(0, 5))}
+
+                <h3>Atendimentos ativos</h3>
+
+                ${tabela(
+                    ['Paciente', 'Médico'],
+                    ativos.map(x => [
+                        esc(x.nome),
+                        nomeMed(x.medico)
+                    ])
+                )}
+            `;
+
+            break;
+
+
+        case 'Pacientes e triagem':
+
+            h += btn('Novo paciente', 'formPaciente()', '') +
+
+                filtros() +
+
+                tabela(
+                    ['ID', 'Paciente', 'Chegada', 'Risco', 'Situação'],
+
+                    filtrar(s.avl.ordem()).map(x => [
+                        x.id,
+                        esc(x.nome),
+                        data(x.chegada),
+                        risco(x),
+                        x.status
+                    ])
+                );
+
+            break;
+
+
+        case 'Fila de espera':
+
+            h += btn(
+                'Chamar próximo',
+                "confirmar('Chamar paciente prioritário?',()=>s.chamar())",
+                ''
+            ) +
+
+                filtros() +
+
+                listaFila(filtrar(s.fila.ordem()));
+
+            break;
+
+
+        case 'Médicos':
+
+            h += `
+                <div class="grid">
+                    ${metric('DISPONÍVEIS', s.medicos.v.length)}
+                    ${metric('OCUPADOS', ativos.length)}
+                    ${metric('INDISPONÍVEIS', m.filter(x => x.status === 'Indisponível').length)}
+                </div>
+            ` +
+
+                btn('Novo médico', 'formMedico()', '') +
+
+                filtros() +
+
+                tabela(
+                    [
+                        'ID',
+                        'Nome',
+                        'Registro',
+                        'Situação',
+                        'Concluídas',
+                        'Última atribuição',
+                        'Ação'
+                    ],
+
+                    filtrar(m).map(x => [
+                        x.id,
+                        esc(x.nome),
+                        esc(x.crm),
+                        x.status,
+                        x.total,
+                        x.ultima || 'Nunca',
+
+                        x.status === 'Em atendimento'
+                            ? 'Ocupado'
+                            : btn(
+                                'Alterar disponibilidade',
+                                `agir(()=>s.disponibilidade(${x.id}))`
+                            )
+                    ])
+                );
+
+            break;
+
+
+        case 'Atendimentos':
+
+            h += `
+                <div class="grid">
+
+                    ${ativos.map(x => `
+                        <div class="card">
+                            <h3>${esc(x.nome)}</h3>
+
+                            ${risco(x)}
+
+                            <p>${nomeMed(x.medico)} · #${x.id}</p>
+
+                            <p>Início: ${data(x.inicio)}</p>
+
+                            <div class="metric" data-tempo="${x.inicio}"></div>
+
+                            <div class="toolbar">
+                                ${btn('Concluir', `enc(${x.id},'concluir')`, '')}
+                                ${btn('Desfazer', `enc(${x.id},'desfazer')`)}
+                                ${btn('Cancelar', `enc(${x.id},'cancelar')`, 'danger')}
+                            </div>
+                        </div>
+                    `).join('') || '<p>Nenhum atendimento ativo.</p>'}
+
+                </div>
+            `;
+
+            break;
+
+
+        case 'Histórico':
+
+            h += filtros() +
+
+                tabela(
+                    [
+                        'ID',
+                        'Paciente',
+                        'Médico',
+                        'Risco',
+                        'Situação',
+                        'Chegada',
+                        'Fim',
+                        'Duração'
+                    ],
+
+                    filtrar(
+                        s.avl.ordem().filter(x =>
+                            ['Concluído', 'Cancelado'].includes(x.status)
+                        )
+                    ).map(x => [
+                        x.id,
+                        esc(x.nome),
+                        nomeMed(x.medico),
+                        risco(x),
+                        x.status,
+                        data(x.chegada),
+                        data(x.fim),
+
+                        x.inicio
+                            ? Math.floor((x.fim - x.inicio) / 1000) + ' s'
+                            : '—'
+                    ])
+                ) +
+
+                tabela(
+                    ['Médico', 'Consultas concluídas'],
+
+                    m.map(x => [
+                        esc(x.nome),
+                        x.total
+                    ])
+                );
+
+            break;
+    }
+
+    $('content').innerHTML = h;
+
+    tick();
+}
