@@ -100,4 +100,51 @@ class Sistema {
 
         return p;
     }
+
+    medico(nome, crm) {
+        if (
+            !nome.trim() ||
+            !crm.trim() ||
+            this.m.some(m => m.crm === crm.trim())
+        ) {
+            throw Error('Nome ou registro inválido/duplicado');
+        }
+
+        let t = performance.now(),
+            m = {
+                id: ++this.mid,
+                nome: nome.trim(),
+                crm: crm.trim(),
+                total: 0,
+                ultima: 0,
+                status: 'Disponível'
+            };
+
+        this.m.push(m);
+        this.medHash.inserir(m);
+        this.medicos.inserir(m);
+
+        this.log(
+            'Hash / Heap',
+            'Inserção',
+            'O(m) validação',
+            t
+        );
+
+        return m;
+    }
+
+    buscar(id) {
+        let t = performance.now(),
+            p = this.hash.buscar(id);
+
+        this.log(
+            'Hash',
+            'Busca por ID',
+            'O(1 + n/101) esperado',
+            t
+        );
+
+        return p;
+    }
 }
