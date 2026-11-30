@@ -4,27 +4,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>SIGAE WEB</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
     <aside>
+
         <h2>SIGAE <span>WEB</span></h2>
+        <small>GESTÃO DE EMERGÊNCIAS</small>
 
         <nav id="nav"></nav>
+
+        <footer>
+            Simulação acadêmica
+            <br>
+            Universidade de Vassouras
+        </footer>
+
     </aside>
 
     <main>
 
         <header>
-            <span>Gerenciamento de atendimentos</span>
+            <span>Unidade de pronto atendimento</span>
             <span id="clock"></span>
         </header>
 
         <section id="content"></section>
 
     </main>
+
+    <div id="toast" role="status"></div>
+
+    <dialog id="modal"></dialog>
+
+    <script src="estruturas.js"></script>
+    <script src="sistema.js"></script>
+    <script src="app.js"></script>
 
 </body>
 
