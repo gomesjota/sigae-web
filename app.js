@@ -82,3 +82,56 @@ function salvar() {
         JSON.stringify(s.dados())
     );
 }
+
+
+function agir(fn) {
+    let antes = JSON.stringify(s.dados());
+
+    try {
+        fn();
+        salvar();
+        render();
+
+        toast('Operação realizada com sucesso.');
+
+    } catch (e) {
+        if (JSON.stringify(s.dados()) !== antes) {
+            s = new Sistema(JSON.parse(antes));
+        }
+
+        render();
+        toast(e.message);
+    }
+}
+
+
+function ir(p) {
+    pagina = p;
+    filtro = '';
+    busca = '';
+
+    render();
+}
+
+
+function confirmar(t, fn) {
+    let d = $('modal');
+
+    d.innerHTML = `
+        <h3>${esc(t)}</h3>
+        <p>Confirme para continuar.</p>
+        <div class="toolbar">
+            <button class="secondary" id="nao">Voltar</button>
+            <button id="sim">Confirmar</button>
+        </div>
+    `;
+
+    d.showModal();
+
+    $('nao').onclick = () => d.close();
+
+    $('sim').onclick = () => {
+        d.close();
+        agir(fn);
+    };
+}
