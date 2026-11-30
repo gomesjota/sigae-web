@@ -1,15 +1,19 @@
-if (typeof require !== 'undefined') {
+if (typeof require !== 'undefined')
     Object.assign(globalThis, require('./estruturas.js'));
-}
 
-const chegada = (a, b) => a.chegada - b.chegada || a.id - b.id;
 
-const prioridade = (a, b) => a.risco - b.risco || chegada(a, b);
+const chegada = (a, b) =>
+    a.chegada - b.chegada || a.id - b.id;
 
-const carga = (a, b) => a.total - b.total || a.ultima - b.ultima || a.id - b.id;
+const prioridade = (a, b) =>
+    a.risco - b.risco || chegada(a, b);
+
+const carga = (a, b) =>
+    a.total - b.total || a.ultima - b.ultima || a.id - b.id;
 
 
 class Sistema {
+
     constructor(d = {}) {
         this.p = d.p || [];
         this.m = d.m || [];
@@ -28,21 +32,20 @@ class Sistema {
             this.hash.inserir(p);
             this.avl.inserir(p);
 
-            if (p.status === 'Aguardando') {
+            if (p.status === 'Aguardando')
                 this.fila.inserir(p);
-            }
         }
 
         for (let m of this.m) {
             this.medHash.inserir(m);
 
-            if (m.status === 'Disponível') {
+            if (m.status === 'Disponível')
                 this.medicos.inserir(m);
-            }
         }
 
         this.validar();
     }
+
 
     dados() {
         return {
@@ -53,6 +56,7 @@ class Sistema {
             mid: this.mid
         };
     }
+
 
     log(estrutura, metodo, custo, t) {
         this.logs.unshift({
@@ -66,6 +70,7 @@ class Sistema {
         this.validar();
     }
 
+
     paciente(nome, horario, risco) {
         if (
             !nome.trim() ||
@@ -73,9 +78,8 @@ class Sistema {
             !Number.isInteger(risco) ||
             risco < 1 ||
             risco > 5
-        ) {
+        )
             throw Error('Dados de triagem inválidos');
-        }
 
         let t = performance.now(),
             p = {
@@ -101,14 +105,14 @@ class Sistema {
         return p;
     }
 
+
     medico(nome, crm) {
         if (
             !nome.trim() ||
             !crm.trim() ||
             this.m.some(m => m.crm === crm.trim())
-        ) {
+        )
             throw Error('Nome ou registro inválido/duplicado');
-        }
 
         let t = performance.now(),
             m = {
@@ -134,6 +138,7 @@ class Sistema {
         return m;
     }
 
+
     buscar(id) {
         let t = performance.now(),
             p = this.hash.buscar(id);
@@ -148,6 +153,7 @@ class Sistema {
         return p;
     }
 
+
     reclassificar(id, risco) {
         let p = this.hash.buscar(id);
 
@@ -157,14 +163,15 @@ class Sistema {
             !Number.isInteger(risco) ||
             risco < 1 ||
             risco > 5
-        ) {
+        )
             throw Error('Reclassificação inválida');
-        }
 
         let t = performance.now();
 
         this.fila.remover(id);
+
         p.risco = risco;
+
         this.fila.inserir(p);
 
         this.log(
@@ -175,20 +182,22 @@ class Sistema {
         );
     }
 
+
     disponibilidade(id) {
         let m = this.medHash.buscar(id);
 
-        if (!m || m.status === 'Em atendimento') {
+        if (!m || m.status === 'Em atendimento')
             throw Error('Médico ocupado ou inexistente');
-        }
 
         let t = performance.now();
 
         if (m.status === 'Disponível') {
             this.medicos.remover(id);
+
             m.status = 'Indisponível';
         } else {
             m.status = 'Disponível';
+
             this.medicos.inserir(m);
         }
 
@@ -200,14 +209,13 @@ class Sistema {
         );
     }
 
-    chamar() {
-        if (!this.fila.topo()) {
-            throw Error('Fila vazia');
-        }
 
-        if (!this.medicos.topo()) {
+    chamar() {
+        if (!this.fila.topo())
+            throw Error('Fila vazia');
+
+        if (!this.medicos.topo())
             throw Error('Nenhum médico disponível; fila preservada');
-        }
 
         let t = performance.now(),
             p = this.fila.extrair(),
@@ -230,32 +238,38 @@ class Sistema {
         return p;
     }
 
+
     encerrar(id, acao) {
         let p = this.hash.buscar(id);
 
         if (
             !p ||
             !['concluir', 'cancelar', 'desfazer'].includes(acao)
-        ) {
+        )
             throw Error('Operação inválida');
-        }
 
         let t = performance.now();
 
         if (p.status === 'Aguardando' && acao === 'cancelar') {
+
             this.fila.remover(id);
+
             p.status = 'Cancelado';
             p.fim = Date.now();
 
         } else if (p.status === 'Em atendimento') {
+
             let m = this.medHash.buscar(p.medico);
 
-            if (acao === 'concluir') m.total++;
+            if (acao === 'concluir')
+                m.total++;
 
             m.status = 'Disponível';
+
             this.medicos.inserir(m);
 
             if (acao === 'desfazer') {
+
                 p.status = 'Aguardando';
 
                 delete p.medico;
@@ -264,6 +278,7 @@ class Sistema {
                 this.fila.inserir(p);
 
             } else {
+
                 p.status = acao === 'concluir'
                     ? 'Concluído'
                     : 'Cancelado';
@@ -271,9 +286,8 @@ class Sistema {
                 p.fim = Date.now();
             }
 
-        } else {
+        } else
             throw Error('Situação incompatível');
-        }
 
         this.log(
             'Heap / Hash',
@@ -282,4 +296,116 @@ class Sistema {
             t
         );
     }
+
+
+    validar() {
+        let ids = new Set(),
+            ativos = new Set();
+
+        for (let p of this.p) {
+
+            if (
+                !Number.isInteger(p.id) ||
+                p.id <= 0 ||
+                p.id > this.pid ||
+                ids.has(p.id) ||
+                this.hash.buscar(p.id) !== p ||
+                !Number.isFinite(p.chegada) ||
+                !Number.isInteger(p.risco) ||
+                p.risco < 1 ||
+                p.risco > 5 ||
+                ![
+                    'Aguardando',
+                    'Em atendimento',
+                    'Concluído',
+                    'Cancelado'
+                ].includes(p.status)
+            )
+                throw Error('Registro de paciente inconsistente');
+
+            ids.add(p.id);
+
+            if (p.status === 'Em atendimento') {
+
+                if (
+                    ativos.has(p.medico) ||
+                    this.medHash.buscar(p.medico)?.status !== 'Em atendimento'
+                )
+                    throw Error('Vínculo inconsistente');
+
+                ativos.add(p.medico);
+            }
+        }
+
+        let mids = new Set();
+
+        for (let m of this.m) {
+
+            if (
+                !Number.isInteger(m.id) ||
+                m.id <= 0 ||
+                m.id > this.mid ||
+                mids.has(m.id) ||
+                ![
+                    'Disponível',
+                    'Indisponível',
+                    'Em atendimento'
+                ].includes(m.status) ||
+                m.total !== this.p.filter(p =>
+                    p.status === 'Concluído' &&
+                    p.medico === m.id
+                ).length ||
+                (m.status === 'Em atendimento') !== ativos.has(m.id)
+            )
+                throw Error('Médico inconsistente');
+
+            mids.add(m.id);
+        }
+
+        for (let [h, esperado] of [
+            [
+                this.fila,
+                this.p.filter(p => p.status === 'Aguardando')
+            ],
+            [
+                this.medicos,
+                this.m.filter(m => m.status === 'Disponível')
+            ]
+        ]) {
+
+            if (
+                h.v.length !== esperado.length ||
+                new Set(h.v).size !== h.v.length ||
+                esperado.some(x => !h.v.includes(x)) ||
+                h.v.some((x, i) =>
+                    i > 0 &&
+                    h.cmp(h.v[(i - 1) >> 1], x) > 0
+                )
+            )
+                throw Error('Heap inconsistente');
+        }
+
+        let ordem = this.avl.ordem();
+
+        if (
+            ordem.length !== this.p.length ||
+            ordem.some((x, i) =>
+                !ids.has(x.id) ||
+                (i > 0 && chegada(ordem[i - 1], x) >= 0)
+            )
+        )
+            throw Error('AVL inconsistente');
+
+        return true;
+    }
+
 }
+
+
+if (typeof module !== 'undefined')
+    module.exports = {
+        Sistema,
+        chegada,
+        prioridade,
+        carga
+    };
