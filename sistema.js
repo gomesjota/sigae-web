@@ -199,4 +199,87 @@ class Sistema {
             t
         );
     }
+
+    chamar() {
+        if (!this.fila.topo()) {
+            throw Error('Fila vazia');
+        }
+
+        if (!this.medicos.topo()) {
+            throw Error('Nenhum médico disponível; fila preservada');
+        }
+
+        let t = performance.now(),
+            p = this.fila.extrair(),
+            m = this.medicos.extrair();
+
+        p.status = 'Em atendimento';
+        p.medico = m.id;
+        p.inicio = Date.now();
+
+        m.status = 'Em atendimento';
+        m.ultima = ++this.seq;
+
+        this.log(
+            'Dois Heaps',
+            'Chamada',
+            'O(log n + log m)',
+            t
+        );
+
+        return p;
+    }
+
+    encerrar(id, acao) {
+        let p = this.hash.buscar(id);
+
+        if (
+            !p ||
+            !['concluir', 'cancelar', 'desfazer'].includes(acao)
+        ) {
+            throw Error('Operação inválida');
+        }
+
+        let t = performance.now();
+
+        if (p.status === 'Aguardando' && acao === 'cancelar') {
+            this.fila.remover(id);
+            p.status = 'Cancelado';
+            p.fim = Date.now();
+
+        } else if (p.status === 'Em atendimento') {
+            let m = this.medHash.buscar(p.medico);
+
+            if (acao === 'concluir') m.total++;
+
+            m.status = 'Disponível';
+            this.medicos.inserir(m);
+
+            if (acao === 'desfazer') {
+                p.status = 'Aguardando';
+
+                delete p.medico;
+                delete p.inicio;
+
+                this.fila.inserir(p);
+
+            } else {
+                p.status = acao === 'concluir'
+                    ? 'Concluído'
+                    : 'Cancelado';
+
+                p.fim = Date.now();
+            }
+
+        } else {
+            throw Error('Situação incompatível');
+        }
+
+        this.log(
+            'Heap / Hash',
+            acao,
+            'O(n) cancelamento em fila; demais O(log n + log m)',
+            t
+        );
+    }
 }
