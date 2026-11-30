@@ -43,4 +43,61 @@ class Sistema {
 
         this.validar();
     }
+
+    dados() {
+        return {
+            p: this.p,
+            m: this.m,
+            seq: this.seq,
+            pid: this.pid,
+            mid: this.mid
+        };
+    }
+
+    log(estrutura, metodo, custo, t) {
+        this.logs.unshift({
+            estrutura,
+            metodo,
+            custo,
+            ms: (performance.now() - t).toFixed(3),
+            hora: new Date().toLocaleTimeString()
+        });
+
+        this.validar();
+    }
+
+    paciente(nome, horario, risco) {
+        if (
+            !nome.trim() ||
+            !Number.isFinite(horario) ||
+            !Number.isInteger(risco) ||
+            risco < 1 ||
+            risco > 5
+        ) {
+            throw Error('Dados de triagem inválidos');
+        }
+
+        let t = performance.now(),
+            p = {
+                id: ++this.pid,
+                nome: nome.trim(),
+                chegada: horario,
+                risco,
+                status: 'Aguardando'
+            };
+
+        this.p.push(p);
+        this.hash.inserir(p);
+        this.avl.inserir(p);
+        this.fila.inserir(p);
+
+        this.log(
+            'Hash / AVL / Heap',
+            'Inserção',
+            'O(log n) + hash',
+            t
+        );
+
+        return p;
+    }
 }
