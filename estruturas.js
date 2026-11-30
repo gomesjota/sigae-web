@@ -73,3 +73,59 @@ class MinHeap {
         }
     }
 }
+
+    inserir(x) {
+        this.v.push(x);
+        this.subir(this.v.length - 1);
+    }
+
+    topo() {
+        return this.v[0];
+    }
+
+    remover(id) {
+        let i = this.v.findIndex(x => x.id === id);
+
+        if (i < 0) return;
+
+        let x = this.v[i],
+            ultimo = this.v.pop();
+
+        if (i < this.v.length) {
+            this.v[i] = ultimo;
+
+            if (i > 0 && this.menor(ultimo, this.v[(i - 1) >> 1])) {
+                this.subir(i);
+            } else {
+                this.descer(i);
+            }
+        }
+
+        return x;
+    }
+
+    extrair() {
+        if (!this.v.length) return;
+
+        let x = this.v[0],
+            u = this.v.pop();
+
+        if (this.v.length) {
+            this.v[0] = u;
+            this.descer(0);
+        }
+
+        return x;
+    }
+
+    ordem() {
+        let h = new MinHeap(this.cmp);
+        h.v = this.v.slice();
+
+        let r = [];
+
+        while (h.v.length) r.push(h.extrair());
+
+        return r;
+    }
+}
