@@ -161,3 +161,44 @@ class ArvoreAVL {
         return this.atualizar(x);
     }
 }
+
+    equilibrar(n) {
+        this.atualizar(n);
+
+        let b = this.altura(n.e) - this.altura(n.d);
+
+        if (b > 1) {
+            if (this.altura(n.e.e) < this.altura(n.e.d)) {
+                n.e = this.esquerda(n.e);
+            }
+
+            return this.direita(n);
+        }
+
+        if (b < -1) {
+            if (this.altura(n.d.d) < this.altura(n.d.e)) {
+                n.d = this.direita(n.d);
+            }
+
+            return this.esquerda(n);
+        }
+
+        return n;
+    }
+
+    inserir(x) {
+        const add = n => {
+            if (!n) return { x, h: 1, e: null, d: null };
+
+            let c = this.cmp(x, n.x);
+
+            if (c < 0) n.e = add(n.e);
+            else if (c > 0) n.d = add(n.d);
+            else n.x = x;
+
+            return this.equilibrar(n);
+        };
+
+        this.raiz = add(this.raiz);
+    }
+}
