@@ -147,4 +147,56 @@ class Sistema {
 
         return p;
     }
+
+    reclassificar(id, risco) {
+        let p = this.hash.buscar(id);
+
+        if (
+            !p ||
+            p.status !== 'Aguardando' ||
+            !Number.isInteger(risco) ||
+            risco < 1 ||
+            risco > 5
+        ) {
+            throw Error('Reclassificação inválida');
+        }
+
+        let t = performance.now();
+
+        this.fila.remover(id);
+        p.risco = risco;
+        this.fila.inserir(p);
+
+        this.log(
+            'Heap',
+            'Reclassificar',
+            'O(n)',
+            t
+        );
+    }
+
+    disponibilidade(id) {
+        let m = this.medHash.buscar(id);
+
+        if (!m || m.status === 'Em atendimento') {
+            throw Error('Médico ocupado ou inexistente');
+        }
+
+        let t = performance.now();
+
+        if (m.status === 'Disponível') {
+            this.medicos.remover(id);
+            m.status = 'Indisponível';
+        } else {
+            m.status = 'Disponível';
+            this.medicos.inserir(m);
+        }
+
+        this.log(
+            'Heap médicos',
+            'Disponibilidade',
+            'O(m)',
+            t
+        );
+    }
 }
