@@ -27,6 +27,7 @@ class HashTable {
     }
 }
 
+
 class MinHeap {
     constructor(cmp) {
         this.v = [];
@@ -72,7 +73,6 @@ class MinHeap {
             i = m;
         }
     }
-}
 
     inserir(x) {
         this.v.push(x);
@@ -130,6 +130,7 @@ class MinHeap {
     }
 }
 
+
 class ArvoreAVL {
     constructor(cmp) {
         this.raiz = null;
@@ -160,7 +161,6 @@ class ArvoreAVL {
 
         return this.atualizar(x);
     }
-}
 
     equilibrar(n) {
         this.atualizar(n);
@@ -201,4 +201,56 @@ class ArvoreAVL {
 
         this.raiz = add(this.raiz);
     }
+
+    remover(x) {
+        const del = (n, k) => {
+            if (!n) return null;
+
+            let c = this.cmp(k, n.x);
+
+            if (c < 0) {
+                n.e = del(n.e, k);
+            } else if (c > 0) {
+                n.d = del(n.d, k);
+            } else {
+                if (!n.e || !n.d) return n.e || n.d;
+
+                let s = n.d;
+
+                while (s.e) s = s.e;
+
+                n.x = s.x;
+                n.d = del(n.d, s.x);
+            }
+
+            return this.equilibrar(n);
+        };
+
+        this.raiz = del(this.raiz, x);
+    }
+
+    ordem() {
+        let r = [];
+
+        const visita = n => {
+            if (n) {
+                visita(n.e);
+                r.push(n.x);
+                visita(n.d);
+            }
+        };
+
+        visita(this.raiz);
+
+        return r;
+    }
+}
+
+
+if (typeof module !== 'undefined') {
+    module.exports = {
+        HashTable,
+        MinHeap,
+        ArvoreAVL
+    };
 }
