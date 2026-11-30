@@ -129,3 +129,35 @@ class MinHeap {
         return r;
     }
 }
+
+class ArvoreAVL {
+    constructor(cmp) {
+        this.raiz = null;
+        this.cmp = cmp;
+    }
+
+    altura(n) {
+        return n ? n.h : 0;
+    }
+
+    atualizar(n) {
+        n.h = 1 + Math.max(this.altura(n.e), this.altura(n.d));
+        return n;
+    }
+
+    direita(n) {
+        let x = n.e;
+        n.e = x.d;
+        x.d = this.atualizar(n);
+
+        return this.atualizar(x);
+    }
+
+    esquerda(n) {
+        let x = n.d;
+        n.d = x.e;
+        x.e = this.atualizar(n);
+
+        return this.atualizar(x);
+    }
+}
