@@ -12,3 +12,76 @@ body {
     display: flex;
     min-height: 100vh;
 }
+
+aside {
+    width: 240px;
+    background: white;
+    border-right: 1px solid #dce8e2;
+    padding: 28px 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h2 {
+    margin: 0;
+    color: #065f46;
+    font-size: 26px;
+}
+
+h2 span {
+    color: #059669;
+}
+
+small {
+    color: #71837c;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+nav {
+    margin-top: 38px;
+    display: grid;
+    gap: 7px;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    background: #047857;
+    color: white;
+    padding: 10px 15px;
+    font-weight: 600;
+}
+
+button:hover {
+    filter: brightness(.94);
+}
+
+nav button {
+    background: transparent;
+    color: #52675e;
+    text-align: left;
+    padding: 13px;
+}
+
+nav button.active {
+    background: #e0f4e9;
+    color: #065f46;
+}
+
+footer {
+    margin-top: auto;
+    color: #71837c;
+    font-size: 12px;
+    line-height: 1.8;
+}
